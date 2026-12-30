@@ -1,5 +1,18 @@
 {
-  "used_topics": [],
-  "used_fallback_ids": [],
-  "history": []
+  "used_topics": [
+    "शाम को हनुमान स्मरण के 3 लाभ"
+  ],
+  "used_fallback_ids": [
+    "he04"
+  ],
+  "history": [
+    {
+      "timestamp_ist": "2026-12-30 19:48",
+      "slot": "evening",
+      "topic": "शाम को हनुमान स्मरण के 3 लाभ",
+      "source": "fallback",
+      "mode": "dry_run",
+      "instagram_media_id": null
+    }
+  ]
 }
