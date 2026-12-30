@@ -53,11 +53,25 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 24%;
+    object-position: center 36%;
     transform-origin: center center;
     opacity: 0;
     display: none;
     will-change: transform, opacity;
+  }
+
+  body.overlay-mode,
+  html.overlay-mode {
+    background: transparent !important;
+  }
+
+  body.overlay-mode .bg-image-wrap {
+    display: none;
+  }
+
+  body.overlay-mode .vignette {
+    background:
+      linear-gradient(180deg, rgba(10, 4, 2, 0.36) 0%, transparent 18%, transparent 56%, rgba(8, 3, 2, 0.70) 100%);
   }
 
   /* Procedural devotional canvas (fallback scenery + divine rays/embers overlay) */
@@ -74,8 +88,8 @@
     inset: 0;
     z-index: 3;
     background:
-      linear-gradient(180deg, rgba(10, 4, 2, 0.52) 0%, rgba(10, 4, 2, 0.08) 20%, rgba(10, 4, 2, 0.14) 50%, rgba(10, 4, 2, 0.72) 74%, rgba(8, 3, 2, 0.90) 100%),
-      radial-gradient(circle at 50% 34%, transparent 32%, rgba(0, 0, 0, 0.45) 100%);
+      linear-gradient(180deg, rgba(10, 4, 2, 0.42) 0%, rgba(10, 4, 2, 0.04) 18%, rgba(10, 4, 2, 0.06) 54%, rgba(10, 4, 2, 0.68) 76%, rgba(8, 3, 2, 0.88) 100%),
+      radial-gradient(circle at 50% 34%, transparent 38%, rgba(0, 0, 0, 0.38) 100%);
     pointer-events: none;
   }
 
@@ -184,35 +198,35 @@
 
   .quote-card {
     width: 100%;
-    padding: 46px 46px 42px 46px;
-    border-radius: 38px;
-    background: var(--card-bg);
+    padding: 36px 40px 32px 40px;
+    border-radius: 34px;
+    background: rgba(16, 8, 4, 0.62);
     border: 1.5px solid var(--card-border);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 0 32px rgba(255, 180, 60, 0.08);
-    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.50), inset 0 0 28px rgba(255, 180, 60, 0.10);
+    backdrop-filter: blur(12px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 26px;
+    gap: 20px;
   }
 
   .caption-box {
     width: 100%;
-    font-size: 56px;
+    font-size: 50px;
     font-weight: 800;
-    line-height: 1.52;
+    line-height: 1.48;
     text-align: center;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-items: baseline;
-    gap: 6px 16px;
+    gap: 6px 14px;
     word-break: keep-all;
   }
 
   .caption-box.hook-mode {
-    font-size: 62px;
-    line-height: 1.46;
+    font-size: 56px;
+    line-height: 1.42;
   }
 
   .word {
@@ -390,7 +404,7 @@ let activeSegIndex = -1;
 let prevSegIndex = -1;
 let wordSpans = [];
 let particles = [];
-let loadedImageSet = new Set();
+let overlayMode = false;
 
 function seededRandom(seed) {
   let s = seed % 2147483647;
@@ -444,12 +458,9 @@ window.setTimeline = function (data) {
   document.getElementById("brandHandle").textContent = data.brand_handle || "@jai_hanuman_reels";
   document.getElementById("brandTagline").textContent = data.brand_tagline || "जय श्री राम • संकटमोचन कृपा";
 
-  loadedImageSet = new Set();
-  for (const seg of data.segments) {
-    if (seg.image_url) {
-      loadedImageSet.add(seg.image_url);
-    }
-  }
+  overlayMode = Boolean(data.overlay_mode);
+  document.documentElement.classList.toggle("overlay-mode", overlayMode);
+  document.body.classList.toggle("overlay-mode", overlayMode);
 
   const dotsEl = document.getElementById("dots");
   dotsEl.innerHTML = "";
@@ -680,11 +691,13 @@ function drawDivineOverlay(t, hasImage) {
 
 function applyKenBurns(imgEl, segIdx, progress, opacity) {
   imgEl.style.opacity = opacity.toFixed(3);
+  // Base scale 1.15–1.25 cleanly crops outer margins/borders on classic devotional prints
   const zoomIn = segIdx % 2 === 0;
-  const scale = zoomIn ? 1.04 + 0.12 * progress : 1.16 - 0.12 * progress;
+  const scale = zoomIn ? 1.15 + 0.10 * progress : 1.25 - 0.10 * progress;
   const panDir = segIdx % 3 === 0 ? 1 : -1;
-  const tx = panDir * (progress - 0.5) * 32;
-  const ty = (0.5 - progress) * 24;
+  const tx = panDir * (progress - 0.5) * 28;
+  // Slightly lift framing upward so Hanuman Ji's face, crown, and gada shine clearly
+  const ty = -24 + (0.5 - progress) * 20;
   imgEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
 }
 
@@ -787,8 +800,11 @@ window.renderAt = function (t) {
 
   // Clear fx canvas
   ctx.clearRect(0, 0, 1080, 1920);
-  if (!hasImage) {
+  if (overlayMode) {
+    drawDivineOverlay(t, true);
+  } else if (!hasImage) {
     drawSacredFallbackScene(t);
+    drawDivineOverlay(t, false);
   } else {
     const fadeIn = easeOutCubic(localT / 0.65);
     const currEl = document.getElementById("bgImgCurr");
@@ -799,8 +815,8 @@ window.renderAt = function (t) {
     } else {
       prevEl.style.opacity = "0";
     }
+    drawDivineOverlay(t, true);
   }
-  drawDivineOverlay(t, hasImage);
 
   // Smooth card enter/exit animation
   const enterP = easeOutCubic(localT / 0.40);

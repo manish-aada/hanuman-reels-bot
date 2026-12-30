@@ -80,6 +80,9 @@ class Config:
     cloudinary_cloud_name: str
     cloudinary_api_key: str
     cloudinary_api_secret: str
+    cloudflare_account_id: str
+    cloudflare_api_token: str
+    cloudflare_image_model: str
     ig_api_version: str
     ig_user_id: str
     ig_access_token: str
@@ -88,6 +91,10 @@ class Config:
     @property
     def has_instagram_creds(self) -> bool:
         return bool(self.ig_user_id and self.ig_access_token)
+
+    @property
+    def has_cloudflare_creds(self) -> bool:
+        return bool(self.cloudflare_account_id and self.cloudflare_api_token)
 
     @property
     def has_cloudinary_creds(self) -> bool:
@@ -146,6 +153,9 @@ def load_config() -> Config:
         cloudinary_cloud_name=cloudinary_cloud,
         cloudinary_api_key=cloudinary_key,
         cloudinary_api_secret=cloudinary_secret,
+        cloudflare_account_id=_env("CLOUDFLARE_ACCOUNT_ID"),
+        cloudflare_api_token=_env("CLOUDFLARE_API_TOKEN"),
+        cloudflare_image_model=_env("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell"),
         ig_api_version=_env("IG_API_VERSION", "v26.0"),
         ig_user_id=_env("IG_USER_ID"),
         ig_access_token=_env("IG_ACCESS_TOKEN"),

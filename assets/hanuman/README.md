@@ -1,8 +1,13 @@
-# Shree Hanuman Ji Artworks (`assets/hanuman/`)
+# Shree Hanuman Ji Artworks & Video Loops (`assets/hanuman/`)
 
-Is folder mein aap **Shree Hanuman Ji** ki 9:16 vertical animated-style devotional images rakhein — GitHub Actions unhe **smooth Ken Burns zoom/pan + glowing temple rays + floating diya sparks + Hindi voiceover + word-by-word captions** ke saath live video mein convert karega!
+Is folder mein abhi **2 verified authentic public-domain Ravi Varma Press artworks** pehle se included hain:
+- `hanuman_sanjeevani_flight.jpg` (Mahaveer Hanuman with Sanjeevani mountain & golden gada)
+- `hanuman_temple_bhakti.jpg` (Ram Darbar — Shree Ram, Maa Sita, Lakshman Ji & Hanuman Ji)
 
-> Agar aap abhi images nahi bhi daaloge, tab bhi built-in **sacred Surya Mandala + Himalayan Peaks + Golden Gada (`॥ श्री राम ॥`)** animated artwork automatically use hota rahega!
+### Isme aap 3 tarike se visuals upgrade kar sakte ho:
+1. **Modern 3D Animated Images (`*.png` / `*.jpg` / `*.webp`):** Neeche ke prompts se 6 images bana kar yahan rakh dein — automatic smooth **Ken Burns zoom/pan + divine rays + embers + petals** chalega!
+2. **True Moving Animated Video Clips (`*.mp4` / `*.webm`):** Agar aap yahan koi bhi 5–10 sec ki **moving Hanuman Ji `.mp4` clip** daal doge, to system automatic us real video clip ko loop karke upar **transparent Hindi captions + golden rays + voiceover** composite kar dega! *(`.gitignore` mein `!assets/**/*.mp4` allowed hai.)*
+3. **Cloudflare Workers AI Free Tier (100% Auto Daily Fresh Art):** GitHub Secrets mein `CLOUDFLARE_ACCOUNT_ID` aur `CLOUDFLARE_API_TOKEN` add kar do (free tier, no credit card!) — roz fresh Flux/SDXL Hanuman Ji artwork automatic banega!
 
 ---
 
