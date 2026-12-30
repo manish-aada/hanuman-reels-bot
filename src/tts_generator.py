@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import json
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
 import edge_tts
+from gtts import gTTS
 
 from src.config import ASSETS_DIR, Config
 
@@ -213,6 +215,55 @@ def _generate_ambient_music(out_wav: Path, total_duration: float, slot: str) -> 
     )
 
 
+def _synthesize_with_retries(
+    text: str,
+    out_mp3: Path,
+    voice: str,
+    rate: str,
+    pitch: str,
+) -> list[dict[str, Any]]:
+    """Retries edge-tts with backoff, alternates Hindi neural voice, and falls back to free gTTS."""
+    alt_voice = "hi-IN-SwaraNeural" if "Madhur" in voice else "hi-IN-MadhurNeural"
+    attempts = [
+        (voice, rate, pitch, 2.0),
+        (voice, rate, pitch, 4.0),
+        (voice, "+0%", "+0Hz", 6.0),
+        (alt_voice, "+0%", "+0Hz", 8.0),
+    ]
+
+    last_err: Exception | None = None
+    for idx, (try_voice, try_rate, try_pitch, wait_s) in enumerate(attempts, start=1):
+        try:
+            words = asyncio.run(
+                _synthesize_segment(
+                    text=text,
+                    out_mp3=out_mp3,
+                    voice=try_voice,
+                    rate=try_rate,
+                    pitch=try_pitch,
+                )
+            )
+            if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+                if idx > 1:
+                    print(f"[tts] edge-tts succeeded on retry {idx} ({try_voice}).")
+                return words
+            raise RuntimeError("edge-tts produced empty/tiny audio file.")
+        except Exception as exc:
+            last_err = exc
+            print(f"[tts] edge-tts attempt {idx}/{len(attempts)} ({try_voice}) failed: {exc}")
+            if out_mp3.exists():
+                out_mp3.unlink(missing_ok=True)
+            time.sleep(wait_s)
+
+    # Ultimate 100% free fallback: Google Translate Hindi TTS (never breaks workflow!)
+    print(f"[tts] Falling back to gTTS (hi) after edge-tts failures ({last_err})...")
+    tts = gTTS(text=text, lang="hi", slow=False)
+    tts.save(str(out_mp3))
+    if not out_mp3.exists() or out_mp3.stat().st_size < 1000:
+        raise RuntimeError(f"Both edge-tts and gTTS failed for segment: {text[:40]}")
+    return []
+
+
 def build_voice_and_timeline(
     script: dict[str, Any],
     config: Config,
@@ -264,14 +315,15 @@ def build_voice_and_timeline(
         mp3_path = audio_tmp / f"seg_{i:02d}.mp3"
         wav_path = audio_tmp / f"seg_{i:02d}.wav"
         print(f"[tts] Synthesizing segment {i + 1}/{len(segments_spec)} ({config.tts_voice})...")
-        raw_words = asyncio.run(
-            _synthesize_segment(
-                text=seg["text"],
-                out_mp3=mp3_path,
-                voice=config.tts_voice,
-                rate=config.tts_rate,
-                pitch=config.tts_pitch,
-            )
+        if i > 0:
+            # Small polite pause reduces edge-tts rate-limiting on shared CI runners
+            time.sleep(1.2)
+        raw_words = _synthesize_with_retries(
+            text=seg["text"],
+            out_mp3=mp3_path,
+            voice=config.tts_voice,
+            rate=config.tts_rate,
+            pitch=config.tts_pitch,
         )
         _convert_to_wav(mp3_path, wav_path)
         speech_dur = _probe_duration(wav_path)
