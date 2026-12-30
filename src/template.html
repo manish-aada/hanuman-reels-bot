@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Shree Hanuman Ji Animated Reel</title>
+<style>
+  @font-face {
+    font-family: "NotoDev";
+    src: local("Noto Sans Devanagari"), local("Noto Sans Devanagari Bold"), local("Kohinoor Devanagari"), local("Nirmala UI");
+    font-weight: 400 800;
+  }
+
+  :root {
+    --bg1: #140704;
+    --bg2: #3b1708;
+    --accent: #ffbe47;
+    --accent2: #ff6b2b;
+    --glow: rgba(255, 168, 52, 0.40);
+    --text: #fff8ee;
+    --muted: rgba(255, 248, 238, 0.56);
+    --card-bg: rgba(18, 9, 6, 0.56);
+    --card-border: rgba(255, 200, 102, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg1);
+    color: var(--text);
+    font-family: "NotoDev", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Full-bleed Ken Burns artwork layers */
+  .bg-image-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 24%;
+    transform-origin: center center;
+    opacity: 0;
+    display: none;
+    will-change: transform, opacity;
+  }
+
+  /* Procedural devotional canvas (fallback scenery + divine rays/embers overlay) */
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 2;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background:
+      linear-gradient(180deg, rgba(10, 4, 2, 0.52) 0%, rgba(10, 4, 2, 0.08) 20%, rgba(10, 4, 2, 0.14) 50%, rgba(10, 4, 2, 0.72) 74%, rgba(8, 3, 2, 0.90) 100%),
+      radial-gradient(circle at 50% 34%, transparent 32%, rgba(0, 0, 0, 0.45) 100%);
+    pointer-events: none;
+  }
+
+  /* Keep upper-center open for Hanuman Ji artwork; subtitles sit neatly in lower-middle safe zone */
+  .stage {
+    position: relative;
+    z-index: 5;
+    width: 1080px;
+    height: 1920px;
+    padding: 138px 88px 250px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 20px var(--glow);
+  }
+
+  .meta-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 32px;
+    border-radius: 999px;
+    background: rgba(18, 8, 4, 0.56);
+    border: 1.5px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--text);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .badge-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 18px var(--accent);
+  }
+
+  .step-counter {
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(18, 8, 4, 0.52);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lower-middle devotional content block */
+  .bottom-stack {
+    width: 100%;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .headline-pill {
+    padding: 10px 32px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 190, 71, 0.24), rgba(255, 107, 43, 0.18));
+    border: 1.5px solid var(--card-border);
+    backdrop-filter: blur(10px);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+    letter-spacing: 0.5px;
+  }
+
+  .quote-card {
+    width: 100%;
+    padding: 46px 46px 42px 46px;
+    border-radius: 38px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 0 32px rgba(255, 180, 60, 0.08);
+    backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .caption-box {
+    width: 100%;
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.52;
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 6px 16px;
+    word-break: keep-all;
+  }
+
+  .caption-box.hook-mode {
+    font-size: 62px;
+    line-height: 1.46;
+  }
+
+  .word {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 14px;
+    color: var(--muted);
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.75);
+    transform-origin: center;
+  }
+
+  .word.spoken {
+    color: var(--text);
+  }
+
+  .word.active {
+    color: #180a02;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 8px 28px var(--glow);
+    text-shadow: none;
+  }
+
+  .word.key-highlight.spoken {
+    color: var(--accent);
+  }
+
+  .eq-wrap {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .eq-bar {
+    width: 8px;
+    height: 14px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 12px var(--glow);
+  }
+
+  .footer {
+    width: 100%;
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .dot.active {
+    width: 44px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 16px var(--glow);
+  }
+
+  .brand-handle {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    letter-spacing: 0.8px;
+  }
+
+  .brand-tagline {
+    font-size: 24px;
+    font-weight: 600;
+    color: rgba(255, 232, 198, 0.78);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  }
+</style>
+</head>
+<body>
+  <div class="bg-image-wrap">
+    <img id="bgImgPrev" class="bg-img" alt="" />
+    <img id="bgImgCurr" class="bg-img" alt="" />
+  </div>
+  <canvas id="fxCanvas" width="1080" height="1920"></canvas>
+  <div class="vignette"></div>
+
+  <div class="stage">
+    <div class="top-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="meta-row">
+        <div class="badge">
+          <span class="badge-dot" id="badgeDot"></span>
+          <span id="badgeText">जय श्री राम • सुबह</span>
+        </div>
+        <div class="step-counter" id="stepCounter">01 / 05</div>
+      </div>
+    </div>
+
+    <div class="bottom-stack" id="bottomStack">
+      <div class="headline-pill" id="headlinePill"></div>
+
+      <div class="quote-card" id="quoteCard">
+        <div class="caption-box" id="captionBox"></div>
+        <div class="eq-wrap" id="eqWrap">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="dots" id="dots"></div>
+      <div class="brand-handle" id="brandHandle">@jai_hanuman_reels</div>
+      <div class="brand-tagline" id="brandTagline">जय श्री राम • संकटमोचन कृपा</div>
+    </div>
+  </div>
+
+<script>
+const THEMES = {
+  golden_dawn: {
+    bg1: "#1a0803", bg2: "#5a2208", bg3: "#2b0d12",
+    accent: "#ffca58", accent2: "#ff6b2b",
+    glow: "rgba(255, 174, 58, 0.44)", particle: "255, 204, 102",
+  },
+  cosmic_indigo: {
+    bg1: "#08061a", bg2: "#21154c", bg3: "#3a1638",
+    accent: "#ffd166", accent2: "#c084fc",
+    glow: "rgba(255, 198, 92, 0.40)", particle: "255, 214, 130",
+  },
+  ember_sunset: {
+    bg1: "#180506", bg2: "#59160d", bg3: "#33100b",
+    accent: "#ffb347", accent2: "#ff4d3d",
+    glow: "rgba(255, 120, 48, 0.44)", particle: "255, 180, 96",
+  },
+  emerald_calm: {
+    bg1: "#051411", bg2: "#0d382c", bg3: "#1d1b0a",
+    accent: "#ffd166", accent2: "#5ef2b6",
+    glow: "rgba(255, 209, 102, 0.36)", particle: "255, 224, 148",
+  },
+  royal_crimson: {
+    bg1: "#160307", bg2: "#4d0b1a", bg3: "#2b0f05",
+    accent: "#ffd166", accent2: "#ff6b35",
+    glow: "rgba(255, 152, 56, 0.44)", particle: "255, 202, 112",
+  },
+  midnight_cyan: {
+    bg1: "#040b18", bg2: "#0c2547", bg3: "#241633",
+    accent: "#ffd166", accent2: "#67e8f9",
+    glow: "rgba(255, 209, 102, 0.38)", particle: "255, 218, 135",
+  },
+};
+
+const canvas = document.getElementById("fxCanvas");
+const ctx = canvas.getContext("2d");
+
+let timeline = null;
+let theme = THEMES.golden_dawn;
+let activeSegIndex = -1;
+let prevSegIndex = -1;
+let wordSpans = [];
+let particles = [];
+let loadedImageSet = new Set();
+
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function initParticles() {
+  const rng = seededRandom(10809);
+  particles = [];
+  for (let i = 0; i < 68; i++) {
+    particles.push({
+      x: rng() * 1080,
+      y: rng() * 1920,
+      r: 2 + rng() * 6.5,
+      speedY: 22 + rng() * 58,
+      driftX: (rng() - 0.5) * 36,
+      phase: rng() * Math.PI * 2,
+      alpha: 0.20 + rng() * 0.62,
+      petal: rng() > 0.72,
+    });
+  }
+}
+
+function easeOutCubic(x) {
+  return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+}
+
+function easeOutBack(x) {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const t = Math.max(0, Math.min(1, x));
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+window.setTimeline = function (data) {
+  timeline = data;
+  theme = THEMES[data.theme] || THEMES.golden_dawn;
+
+  const root = document.documentElement.style;
+  root.setProperty("--bg1", theme.bg1);
+  root.setProperty("--bg2", theme.bg2);
+  root.setProperty("--accent", theme.accent);
+  root.setProperty("--accent2", theme.accent2);
+  root.setProperty("--glow", theme.glow);
+
+  document.getElementById("badgeText").textContent = data.badge || "जय श्री राम";
+  document.getElementById("brandHandle").textContent = data.brand_handle || "@jai_hanuman_reels";
+  document.getElementById("brandTagline").textContent = data.brand_tagline || "जय श्री राम • संकटमोचन कृपा";
+
+  loadedImageSet = new Set();
+  for (const seg of data.segments) {
+    if (seg.image_url) {
+      loadedImageSet.add(seg.image_url);
+    }
+  }
+
+  const dotsEl = document.getElementById("dots");
+  dotsEl.innerHTML = "";
+  for (let i = 0; i < data.segments.length; i++) {
+    const d = document.createElement("div");
+    d.className = "dot";
+    dotsEl.appendChild(d);
+  }
+
+  initParticles();
+  activeSegIndex = -1;
+  prevSegIndex = -1;
+  window.renderAt(0);
+};
+
+/* Respectful sacred fallback artwork: Glowing Surya Mandala + Himalayan Peaks + Golden Gada Emblem */
+function drawSacredFallbackScene(t) {
+  const W = 1080;
+  const H = 1920;
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, theme.bg1);
+  g.addColorStop(0.42, theme.bg2);
+  g.addColorStop(0.75, theme.bg3);
+  g.addColorStop(1, "#090402");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2;
+  const cy = 620;
+
+  // Radiant golden sunrise halo
+  const halo = ctx.createRadialGradient(cx, cy, 40, cx, cy, 560);
+  halo.addColorStop(0, "rgba(255, 224, 130, 0.72)");
+  halo.addColorStop(0.32, `rgba(${theme.particle}, 0.34)`);
+  halo.addColorStop(0.68, `rgba(${theme.particle}, 0.08)`);
+  halo.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, W, H);
+
+  // Rotating Surya mandala sunbeams
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(t * 0.06);
+  for (let i = 0; i < 16; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI * 2) / 16);
+    const rg = ctx.createLinearGradient(0, -100, 0, -720);
+    rg.addColorStop(0, `rgba(${theme.particle}, 0.22)`);
+    rg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(-18, -120);
+    ctx.lineTo(18, -120);
+    ctx.lineTo(68, -720);
+    ctx.lineTo(-68, -720);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Concentric sacred chakra rings
+  for (let i = 0; i < 3; i++) {
+    const r = 215 + i * 68 + 6 * Math.sin(t * 1.4 + i);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${theme.particle}, ${0.34 - i * 0.09})`;
+    ctx.lineWidth = i === 0 ? 4 : 2;
+    if (i === 1) ctx.setLineDash([14, 18]);
+    else ctx.setLineDash([]);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Stylized Golden Lotus Petals Ring
+  ctx.rotate(-t * 0.12);
+  for (let p = 0; p < 12; p++) {
+    ctx.save();
+    ctx.rotate((p * Math.PI * 2) / 12);
+    ctx.beginPath();
+    ctx.moveTo(0, -198);
+    ctx.quadraticCurveTo(22, -238, 0, -264);
+    ctx.quadraticCurveTo(-22, -238, 0, -198);
+    ctx.fillStyle = `rgba(${theme.particle}, 0.22)`;
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Central golden sacred Gada (mace) emblem gently floating
+  ctx.save();
+  ctx.translate(cx, cy + Math.sin(t * 1.2) * 10);
+  ctx.shadowColor = "rgba(255, 190, 72, 0.85)";
+  ctx.shadowBlur = 38;
+
+  // Handle shaft
+  const shaftGrad = ctx.createLinearGradient(-16, -220, 16, 200);
+  shaftGrad.addColorStop(0, "#fff0a8");
+  shaftGrad.addColorStop(0.5, "#ffae33");
+  shaftGrad.addColorStop(1, "#a84a0c");
+  ctx.fillStyle = shaftGrad;
+  ctx.beginPath();
+  ctx.roundRect(-14, -220, 28, 390, 14);
+  ctx.fill();
+
+  // Ornate top finial crown
+  ctx.beginPath();
+  ctx.moveTo(0, -278);
+  ctx.lineTo(24, -228);
+  ctx.lineTo(-24, -228);
+  ctx.closePath();
+  ctx.fill();
+
+  // Gada rounded head
+  ctx.beginPath();
+  ctx.ellipse(0, 72, 92, 108, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Fluted ribs on gada head
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(110, 40, 8, 0.45)";
+  ctx.lineWidth = 4;
+  for (let rib = -2; rib <= 2; rib++) {
+    ctx.beginPath();
+    ctx.ellipse(0, 72, Math.abs(rib) * 28 + 6, 106, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Decorative neck collar
+  ctx.fillStyle = "#fff1b8";
+  ctx.beginPath();
+  ctx.roundRect(-30, -34, 60, 22, 8);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(-30, -228, 60, 18, 8);
+  ctx.fill();
+
+  // Soft glowing "जय श्री राम" sacred tilak / bindi arch above
+  ctx.fillStyle = "rgba(255, 232, 168, 0.9)";
+  ctx.font = "800 58px 'NotoDev', 'Noto Sans Devanagari', sans-serif";
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(255, 168, 42, 0.9)";
+  ctx.shadowBlur = 26;
+  ctx.fillText("॥ श्री राम ॥", 0, -320);
+  ctx.restore();
+
+  // Layered distant Himalayan mountain silhouettes
+  const layers = [
+    { y: 1020, color: "rgba(38, 14, 10, 0.55)", amp: 130, freq: 0.005, off: 1.2 },
+    { y: 1120, color: "rgba(24, 9, 8, 0.78)", amp: 100, freq: 0.0065, off: 2.8 },
+    { y: 1220, color: "rgba(14, 5, 4, 0.94)", amp: 80, freq: 0.008, off: 4.1 },
+  ];
+  for (const ly of layers) {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 24) {
+      const h =
+        Math.sin(x * ly.freq + ly.off) * ly.amp * 0.65 +
+        Math.sin(x * ly.freq * 2.1 + ly.off * 2) * ly.amp * 0.35;
+      ctx.lineTo(x, ly.y - Math.abs(h));
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = ly.color;
+    ctx.fill();
+  }
+}
+
+/* Divine embers, temple diya sparks, subtle light rays overlay (works on BOTH image & fallback!) */
+function drawDivineOverlay(t, hasImage) {
+  const W = 1080;
+  const H = 1920;
+
+  if (hasImage) {
+    // Gentle divine golden rays from top-center over the Hanuman Ji artwork
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.translate(W / 2, 340);
+    ctx.rotate(Math.sin(t * 0.18) * 0.08);
+    for (let r = -2; r <= 2; r++) {
+      ctx.save();
+      ctx.rotate(r * 0.22);
+      const rg = ctx.createLinearGradient(0, -120, 0, 1280);
+      rg.addColorStop(0, `rgba(${theme.particle}, 0.20)`);
+      rg.addColorStop(0.5, `rgba(${theme.particle}, 0.06)`);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(-40, -120);
+      ctx.lineTo(40, -120);
+      ctx.lineTo(150, 1280);
+      ctx.lineTo(-150, 1280);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Rising golden embers & soft saffron petals
+  for (const p of particles) {
+    const y = ((p.y - t * p.speedY) % H + H) % H;
+    const x = (p.x + Math.sin(t * 0.9 + p.phase) * 38 + t * p.driftX * 0.16 + W) % W;
+    const twinkle = 0.55 + 0.45 * Math.sin(t * 2.4 + p.phase);
+    const alpha = p.alpha * twinkle;
+
+    if (p.petal) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t * 1.1 + p.phase);
+      ctx.fillStyle = `rgba(255, 162, 56, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      const pg = ctx.createRadialGradient(x, y, 0, x, y, p.r * 3.8);
+      pg.addColorStop(0, `rgba(255, 224, 130, ${alpha.toFixed(3)})`);
+      pg.addColorStop(0.5, `rgba(${theme.particle}, ${(alpha * 0.45).toFixed(3)})`);
+      pg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(x, y, p.r * 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function applyKenBurns(imgEl, segIdx, progress, opacity) {
+  imgEl.style.opacity = opacity.toFixed(3);
+  const zoomIn = segIdx % 2 === 0;
+  const scale = zoomIn ? 1.04 + 0.12 * progress : 1.16 - 0.12 * progress;
+  const panDir = segIdx % 3 === 0 ? 1 : -1;
+  const tx = panDir * (progress - 0.5) * 32;
+  const ty = (0.5 - progress) * 24;
+  imgEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+}
+
+function mountSegment(idx) {
+  const seg = timeline.segments[idx];
+
+  const prevEl = document.getElementById("bgImgPrev");
+  const currEl = document.getElementById("bgImgCurr");
+
+  if (prevSegIndex >= 0 && timeline.segments[prevSegIndex].image_url) {
+    prevEl.src = timeline.segments[prevSegIndex].image_url;
+    prevEl.style.display = "block";
+  } else {
+    prevEl.style.display = "none";
+  }
+
+  if (seg.image_url) {
+    currEl.src = seg.image_url;
+    currEl.style.display = "block";
+  } else {
+    currEl.style.display = "none";
+  }
+
+  const hlPill = document.getElementById("headlinePill");
+  if (seg.kind === "hook" || !seg.headline) {
+    hlPill.style.display = "none";
+  } else {
+    hlPill.textContent = seg.headline;
+    hlPill.style.display = "inline-block";
+  }
+
+  const captionBox = document.getElementById("captionBox");
+  captionBox.innerHTML = "";
+  captionBox.classList.toggle("hook-mode", seg.kind === "hook");
+
+  const hlTokens = (seg.highlight || "").split(/\s+/).filter(Boolean);
+  wordSpans = [];
+
+  for (const w of seg.words) {
+    const span = document.createElement("span");
+    span.className = "word";
+    if (hlTokens.some((tok) => w.text.includes(tok) || tok.includes(w.text))) {
+      span.classList.add("key-highlight");
+    }
+    span.textContent = w.text;
+    span.dataset.start = w.start;
+    span.dataset.end = w.end;
+    captionBox.appendChild(span);
+    wordSpans.push(span);
+  }
+
+  if (wordSpans.length === 0) {
+    const fallbackSpan = document.createElement("span");
+    fallbackSpan.className = "word spoken";
+    fallbackSpan.textContent = seg.text;
+    captionBox.appendChild(fallbackSpan);
+    wordSpans.push(fallbackSpan);
+  }
+
+  const cur = String(idx + 1).padStart(2, "0");
+  const tot = String(timeline.segments.length).padStart(2, "0");
+  document.getElementById("stepCounter").textContent = `${cur} / ${tot}`;
+
+  document.querySelectorAll(".dot").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
+}
+
+window.renderAt = function (t) {
+  if (!timeline) return;
+
+  // Progress bar
+  const globalP = Math.min(1, Math.max(0, t / Math.max(timeline.total_duration, 0.1)));
+  document.getElementById("progressFill").style.width = `${(globalP * 100).toFixed(2)}%`;
+
+  // Live glowing dot pulse
+  const dotScale = 1 + 0.25 * Math.sin(t * 4.8);
+  document.getElementById("badgeDot").style.transform = `scale(${dotScale.toFixed(3)})`;
+
+  // Find active segment
+  let idx = timeline.segments.length - 1;
+  for (let i = 0; i < timeline.segments.length; i++) {
+    if (t < timeline.segments[i].end) {
+      idx = i;
+      break;
+    }
+  }
+  if (idx !== activeSegIndex) {
+    prevSegIndex = activeSegIndex;
+    activeSegIndex = idx;
+    mountSegment(idx);
+  }
+
+  const seg = timeline.segments[idx];
+  const localT = Math.max(0, t - seg.start);
+  const segDur = Math.max(0.1, seg.end - seg.start);
+  const segP = Math.min(1, localT / segDur);
+  const timeLeft = Math.max(0, seg.end - t);
+  const hasImage = Boolean(seg.image_url);
+
+  // Clear fx canvas
+  ctx.clearRect(0, 0, 1080, 1920);
+  if (!hasImage) {
+    drawSacredFallbackScene(t);
+  } else {
+    const fadeIn = easeOutCubic(localT / 0.65);
+    const currEl = document.getElementById("bgImgCurr");
+    const prevEl = document.getElementById("bgImgPrev");
+    applyKenBurns(currEl, idx, segP, fadeIn);
+    if (prevSegIndex >= 0 && timeline.segments[prevSegIndex].image_url && localT < 0.7) {
+      applyKenBurns(prevEl, prevSegIndex, 1.0, 1 - fadeIn);
+    } else {
+      prevEl.style.opacity = "0";
+    }
+  }
+  drawDivineOverlay(t, hasImage);
+
+  // Smooth card enter/exit animation
+  const enterP = easeOutCubic(localT / 0.40);
+  const exitP = idx < timeline.segments.length - 1 ? Math.min(1, timeLeft / 0.28) : 1;
+  const opacity = Math.min(enterP, exitP);
+  const translateY = (1 - enterP) * 34 - (1 - exitP) * 14;
+  const bottomStack = document.getElementById("bottomStack");
+  bottomStack.style.opacity = opacity.toFixed(3);
+  bottomStack.style.transform = `translateY(${translateY.toFixed(1)}px)`;
+
+  // Word-by-word kinetic Hindi caption highlighting
+  let speakingNow = false;
+  for (const span of wordSpans) {
+    const ws = parseFloat(span.dataset.start || "0");
+    const we = parseFloat(span.dataset.end || "0");
+    const isActive = t >= ws - 0.03 && t <= we + 0.08;
+    const isSpoken = t >= ws - 0.03;
+
+    if (isActive) {
+      speakingNow = true;
+      span.classList.add("active");
+      span.classList.add("spoken");
+      const wp = easeOutBack((t - ws) / 0.16);
+      span.style.transform = `scale(${(1 + 0.07 * Math.min(1, wp)).toFixed(3)})`;
+    } else {
+      span.classList.remove("active");
+      span.classList.toggle("spoken", isSpoken);
+      span.style.transform = "scale(1)";
+    }
+  }
+
+  // Audio equalizer bars synced with voice
+  document.querySelectorAll(".eq-bar").forEach((bar, i) => {
+    const amp = speakingNow ? 1.0 : 0.22;
+    const wave = 0.32 + 0.68 * Math.abs(Math.sin(t * (7.0 + i * 0.85) + i * 0.8));
+    bar.style.height = `${(10 + wave * 32 * amp).toFixed(1)}px`;
+    bar.style.opacity = speakingNow ? "0.95" : "0.4";
+  });
+};
+</script>
+</body>
+</html>
