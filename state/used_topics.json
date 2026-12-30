@@ -1,15 +1,25 @@
 {
   "used_topics": [
-    "शाम को हनुमान स्मरण के 3 लाभ"
+    "शाम को हनुमान स्मरण के 3 लाभ",
+    "संकटमोचन की कृपा और शाम का सुकून"
   ],
   "used_fallback_ids": [
-    "he04"
+    "he04",
+    "he01"
   ],
   "history": [
     {
       "timestamp_ist": "2026-12-30 19:48",
       "slot": "evening",
       "topic": "शाम को हनुमान स्मरण के 3 लाभ",
+      "source": "fallback",
+      "mode": "dry_run",
+      "instagram_media_id": null
+    },
+    {
+      "timestamp_ist": "2026-12-30 20:13",
+      "slot": "evening",
+      "topic": "संकटमोचन की कृपा और शाम का सुकून",
       "source": "fallback",
       "mode": "dry_run",
       "instagram_media_id": null
